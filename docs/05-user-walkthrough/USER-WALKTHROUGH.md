@@ -6,11 +6,9 @@ join her team's walking challenge and find the best time of day to walk.
 The scenario works identically on the local setup (`http://localhost:5173`) and on the cloud
 deployment (`https://<cloudfront-domain>`). All times in the app are in **UTC**.
 
-```mermaid
-flowchart LR
-    A[1 Register] --> B[2 Create activity] --> C[3 Mark done / missed] --> D[4 View analytics]
-    D --> E[5 Challenge & community] --> F[6 Wearable event] --> G[7 Recommendations] --> H[8 Accept suggestion]
-```
+![User walkthrough flow](../diagrams/user-walkthrough-flow.svg)
+
+Diagram source: [Mermaid](../diagrams/user-walkthrough-flow.mmd).
 
 ---
 

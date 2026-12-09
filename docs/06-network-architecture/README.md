@@ -2,10 +2,10 @@
 
 | File | Purpose |
 |---|---|
-| [habitloop-network-architecture.drawio](./habitloop-network-architecture.drawio) | Editable source (open with [diagrams.net](https://app.diagrams.net) or draw.io desktop) |
-| [habitloop-network-architecture.png](./habitloop-network-architecture.png) | Rendered image |
+| [network-architecture.svg](../diagrams/network-architecture.svg) | Responsive vector diagram and source |
+| [habitloop-network-architecture.png](./habitloop-network-architecture.png) | PNG preview |
 
-![HabitLoop network architecture](./habitloop-network-architecture.png)
+![HabitLoop network architecture](../diagrams/network-architecture.svg)
 
 ## 1. Topology
 
@@ -61,30 +61,3 @@ The default security group of the VPC has all rules removed.
 - CloudFront: HTTP → HTTPS redirect for the site; API behaviour forwards all viewer headers except `Host`, caching disabled.
 - Fargate tasks have no public IPs and pull images from ECR through the NAT Gateway.
 - Secrets (DB credentials, JWT signing key, internal service key) are injected from Secrets Manager at task start — never stored in images or environment files.
-
-## 5. Text version of the diagram
-
-```mermaid
-flowchart LR
-    U[Users] -->|HTTPS| CF[CloudFront]
-    P[Partner / wearable] -->|HTTPS| CF
-    CF -->|OAC| S3[(S3 SPA bucket)]
-    subgraph VPC["VPC 10.20.0.0/16 (2 AZs)"]
-      subgraph PUB[Public subnets]
-        ALB[Application Load Balancer]
-        NAT[NAT Gateway]
-      end
-      subgraph APP[Private application subnets]
-        US[user] & AS[activity] & CS[challenge] & IS[integration] & AN[analytics] & RS[recommendation]
-        L[Normalizer Lambda]
-      end
-      subgraph DATA[Isolated data subnets]
-        DB[(RDS PostgreSQL)]
-      end
-    end
-    CF -->|/api/* HTTP 80| ALB --> APP
-    US & AS & CS & IS -->|5432| DB
-    APP -->|443| NAT --> IGW[Internet Gateway]
-    NAT -.-> REG[ECR · DynamoDB · EventBridge · SQS · Secrets Manager · CloudWatch · SNS]
-    IS -->|PutEvents| EB[EventBridge] --> L
-```

@@ -3,6 +3,7 @@ infrastructure/
 personal-notes/
 Assignment.txt
 Deliverables.txt
+scripts/publish-images.sh
 
 # IDE / OS
 .idea/

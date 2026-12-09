@@ -45,7 +45,6 @@ application, and an **event-driven integration pipeline** (EventBridge + Lambda)
 │   ├── apps/web/                 ← SvelteKit (Svelte 5 runes) static SPA
 │   ├── packages/ui/              ← Stencil web components (hl-* widgets)
 │   └── packages/api-client/      ← Typed TypeScript API client
-├── scripts/publish-images.sh     ← Builds and pushes service images to Amazon ECR
 └── docs/                         ← Deliverables 3–8
 ```
 
@@ -53,24 +52,9 @@ application, and an **event-driven integration pipeline** (EventBridge + Lambda)
 
 ## 2. System context
 
-```mermaid
-flowchart LR
-    U[User / Browser] -->|HTTPS| FE[SvelteKit SPA]
-    W[Wearable / Partner app] -->|X-Api-Key| INT
-    FE -->|REST + JWT| USR[User Service]
-    FE -->|REST + JWT| ACT[Activity Service]
-    FE -->|REST + JWT| CH[Challenge Service]
-    FE -->|REST + JWT| INT[Integration Service]
-    FE -->|REST + JWT, SSE| AN[Analytics Service]
-    FE -->|REST + JWT| REC[Recommendation Service]
+![HabitLoop system context](docs/diagrams/system-context.svg)
 
-    USR & ACT & CH & INT --> PG[(PostgreSQL<br/>schema per service)]
-    AN --> DDB[(DynamoDB<br/>habitloop-analytics)]
-    INT -->|PartnerEventReceived| EB{{EventBridge bus}}
-    EB --> L[Normalizer Lambda]
-    L -->|/internal/activity-logs| ACT
-    L -->|/internal/.../status| INT
-```
+Diagram source: [Mermaid](docs/diagrams/system-context.mmd).
 
 ### Services and data ownership
 
@@ -122,48 +106,15 @@ tables. Cross-service data is obtained only through REST APIs.
 
 ### 3.2 Logging an activity (manual)
 
-```mermaid
-sequenceDiagram
-    participant B as Browser
-    participant A as Activity Service
-    participant P as PostgreSQL
-    participant N as Analytics Service
-    participant D as DynamoDB
-    B->>A: POST /api/habits/{id}/logs (JWT)
-    A->>P: insert activity_log (analytics_synced=false)
-    A->>N: POST /internal/analytics/activity (X-Internal-Key)
-    N->>D: transactional update of LOG#, DAY#, STREAK#, USER# items
-    A->>P: mark analytics_synced=true
-    A-->>B: 200 LogView
-    Note over A: AnalyticsRetryJob re-sends unsynced logs
-    N-->>B: SSE "dashboard-updated" on /api/analytics/stream
-```
+![Manual activity logging sequence](docs/diagrams/manual-activity-sequence.svg)
+
+Diagram source: [Mermaid](docs/diagrams/manual-activity-sequence.mmd).
 
 ### 3.3 Partner / wearable event (event-driven)
 
-```mermaid
-sequenceDiagram
-    participant W as Wearable
-    participant I as Integration Service
-    participant P as PostgreSQL
-    participant E as EventBridge (habitloop-events)
-    participant L as Normalizer Lambda
-    participant A as Activity Service
-    W->>I: POST /api/integrations/events (X-Api-Key)
-    I->>P: store partner_event RECEIVED (unique connectionId+eventId)
-    I->>E: PutEvents PartnerEventReceived
-    I-->>W: 202 {duplicate:false}
-    E->>L: rule habitloop.integration / PartnerEventReceived
-    L->>L: validate (metric, value, timestamp ≤ now, ≤ 7 days old)
-    alt valid
-        L->>A: POST /internal/activity-logs (idempotent)
-        A->>A: sync to Analytics
-        L->>I: PUT status PROCESSED
-    else invalid
-        L->>I: PUT status REJECTED + reason
-    end
-    Note over E,L: Retries (2) + delivery DLQ and Lambda failure DLQ (SQS)
-```
+![Partner and wearable event sequence](docs/diagrams/wearable-event-sequence.svg)
+
+Diagram source: [Mermaid](docs/diagrams/wearable-event-sequence.mmd).
 
 Re-sending the same `eventId` returns `202 {duplicate:true}` without creating a second activity.
 Locally (Docker Compose) the Integration Service uses a **direct publisher** that runs the same
@@ -171,23 +122,9 @@ normaliser in-process, so no AWS account is needed.
 
 ### 3.4 Recommendation Microservice
 
-```mermaid
-sequenceDiagram
-    participant B as Browser
-    participant R as Recommendation Service
-    participant A as Activity Service
-    participant N as Analytics Service
-    B->>R: GET /api/recommendations
-    R->>A: GET /api/habits
-    R->>N: GET /api/analytics/dashboard (completion % per habit)
-    loop each habit
-        R->>N: GET /internal/analytics/habits/{id}/hours?days=28
-    end
-    R-->>B: [{habitId, type: TIMING|FREQUENCY, current, suggested, reason}]
-    B->>R: POST /api/recommendations/apply {habitId, preferredTime | frequency}
-    R->>A: GET /api/habits/{id} → PUT /api/habits/{id}
-    R-->>B: updated habit
-```
+![Recommendation microservice sequence](docs/diagrams/recommendation-sequence.svg)
+
+Diagram source: [Mermaid](docs/diagrams/recommendation-sequence.mmd).
 
 Rules (see `RecommendationRules.java`):
 
@@ -258,8 +195,6 @@ Region **ap-southeast-2 (Sydney)**, two Availability Zones. See the full
 | Decision | Benefit | Cost |
 |---|---|---|
 | Database-per-service (schemas) | Independent ownership, loose coupling | Cross-service data needs API calls; no distributed transactions |
-| DynamoDB for analytics | High-throughput, key-based aggregates | Eventual consistency with PostgreSQL; idempotency markers required |
-| EventBridge + Lambda for partner events | Decoupled ingestion, retries, DLQs | Asynchronous status; harder debugging → CloudWatch dashboards/alarms |
 | Strong network separation | Small blast radius | More security-group rules; observability becomes essential |
 | Multi-tenant shared services | Lower cost, single deployment | Every query must be tenant-scoped; validated in tests |
 

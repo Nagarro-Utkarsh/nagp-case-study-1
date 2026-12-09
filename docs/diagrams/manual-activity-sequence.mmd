@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant B as Browser
+    participant A as Activity Service
+    participant P as PostgreSQL
+    participant N as Analytics Service
+    participant D as DynamoDB
+    B->>A: POST /api/habits/{id}/logs (JWT)
+    A->>P: insert activity_log (analytics_synced=false)
+    A->>N: POST /internal/analytics/activity (X-Internal-Key)
+    N->>D: transactional update of LOG#, DAY#, STREAK#, USER# items
+    A->>P: mark analytics_synced=true
+    A-->>B: 200 LogView
+    Note over A: AnalyticsRetryJob re-sends unsynced logs
+    N-->>B: SSE "dashboard-updated" on /api/analytics/stream

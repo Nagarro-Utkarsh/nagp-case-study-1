@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant W as Wearable
+    participant I as Integration Service
+    participant P as PostgreSQL
+    participant E as EventBridge (habitloop-events)
+    participant L as Normalizer Lambda
+    participant A as Activity Service
+    W->>I: POST /api/integrations/events (X-Api-Key)
+    I->>P: store partner_event RECEIVED (unique connectionId+eventId)
+    I->>E: PutEvents PartnerEventReceived
+    I-->>W: 202 {duplicate:false}
+    E->>L: rule habitloop.integration / PartnerEventReceived
+    L->>L: validate metric, value, timestamp <= now and <= 7 days old
+    alt valid
+        L->>A: POST /internal/activity-logs (idempotent)
+        A->>A: sync to Analytics
+        L->>I: PUT status PROCESSED
+    else invalid
+        L->>I: PUT status REJECTED + reason
+    end
+    Note over E,L: Retries (2) + delivery DLQ and Lambda failure DLQ (SQS)

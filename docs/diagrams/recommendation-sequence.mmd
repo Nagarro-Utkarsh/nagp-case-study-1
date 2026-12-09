@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant B as Browser
+    participant R as Recommendation Service
+    participant A as Activity Service
+    participant N as Analytics Service
+    B->>R: GET /api/recommendations
+    R->>A: GET /api/habits
+    R->>N: GET /api/analytics/dashboard (completion % per habit)
+    loop each habit
+        R->>N: GET /internal/analytics/habits/{id}/hours?days=28
+    end
+    R-->>B: [{habitId, type: TIMING|FREQUENCY, current, suggested, reason}]
+    B->>R: POST /api/recommendations/apply {habitId, preferredTime | frequency}
+    R->>A: GET /api/habits/{id} then PUT /api/habits/{id}
+    R-->>B: updated habit

@@ -16,12 +16,8 @@ service used, its critical configuration, and the console screenshots that evide
 
 ## 1. Deployment steps (how the system was deployed)
 
-1. **Container images** – each Spring Boot service is built with its multi-stage `Dockerfile`
-   (`linux/amd64`) and pushed to its own Amazon ECR repository with an immutable tag:
-   ```bash
-   aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin <account>.dkr.ecr.ap-southeast-2.amazonaws.com
-   ./scripts/publish-images.sh <image-tag>     # builds + pushes habitloop/<service>-service:<image-tag>
-   ```
+1. **Container images** – each Spring Boot service was built for `linux/amd64` with its
+   multi-stage `Dockerfile` and pushed to its own Amazon ECR repository with an immutable tag.
 2. **Network & data** – VPC (2 AZs, public / private application / isolated data subnets),
    RDS PostgreSQL in the isolated subnets, DynamoDB table `habitloop-analytics`, secrets in
    Secrets Manager. The relational schema (`backend/db/init.sql`) is applied once by a
@@ -179,15 +175,10 @@ service used, its critical configuration, and the console screenshots that evide
 
 ## 3. Verification
 
-| Check | Result |
-|---|---|
-| All 6 ECS services running, targets healthy | ✅ |
-| SPA loads over HTTPS from CloudFront | ✅ |
-| Sign up → create habit → log → dashboard updates | ✅ |
-| Wearable event → EventBridge → Lambda → `PROCESSED` | ✅ |
-| Recommendations page shows and applies a suggestion | ✅ |
-
-## 4. Cost and teardown
-
-The environment uses the smallest instance sizes, a single NAT Gateway, on-demand DynamoDB and
-1-week log retention. It is removed after evaluation to avoid ongoing charges.
+| Check |
+|---|
+| All 6 ECS services running, targets healthy |
+| SPA loads over HTTPS from CloudFront |
+| Sign up → create habit → log → dashboard updates |
+| Wearable event → EventBridge → Lambda → `PROCESSED` |
+| Recommendations page shows and applies a suggestion |
