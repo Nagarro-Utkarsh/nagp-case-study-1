@@ -1,10 +1,11 @@
 # Deliverable 5 — User Walkthrough (End-to-End Scenario)
 
-**Persona:** *Priya*, a member of the **Acme** workspace, wants to build a daily walking habit,
-join her team's walking challenge and find the best time of day to walk.
+**Persona:** *John Doe*, a member of the **Acme** workspace, wants to build a daily walking habit,
+join his team's walking challenge and find the best time of day to walk.
 
-The scenario works identically on the local setup (`http://localhost:5173`) and on the cloud
-deployment (`https://<cloudfront-domain>`). All times in the app are in **UTC**.
+The scenario works on the local setup (`http://localhost:5173`). All times in the app are in **UTC**.
+
+See the [user flow video](https://nagarro-my.sharepoint.com/:v:/p/utkarsh_mahajan/IQB1_ye-PqeBQ7BalWQZK5HfAbh0p2QE06Ed42l9OpVItK4?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=3WOqTf) for a demonstration.
 
 ![User walkthrough flow](../diagrams/user-walkthrough-flow.svg)
 
@@ -15,15 +16,15 @@ Diagram source: [Mermaid](../diagrams/user-walkthrough-flow.mmd).
 ## Step 1 — Register
 
 1. Open the app → **Sign up** page (`/signup`).
-2. Enter *Name* `Priya Sharma`, *Email* `priya@acme.test`, *Password* (≥ 8 characters) and select
+2. Enter *Name* `John Doe`, *Email* `john.doe@acme.test`, *Password* (≥ 8 characters) and select
    workspace **Acme**.
 3. Click **Create account →**.
 
 **Behind the scenes:** `POST /api/auth/signup` → **User Service** creates the account in tenant
 `acme`, hashes the password (BCrypt), issues a JWT and notifies **Analytics Service**
-(`/internal/analytics/users/signup`) so Priya appears in the current signup-week cohort.
+(`/internal/analytics/users/signup`) so John appears in the current signup-week cohort.
 
-**Result:** Priya lands on **Onboarding**.
+**Result:** John lands on **Onboarding**.
 
 ## Step 2 — Create an activity (habit)
 
@@ -74,16 +75,17 @@ On **Overview**:
 ## Step 5 — Join a community challenge
 
 1. Go to **Challenges** → **+ New community** → name `Acme Walkers`, visibility **Public** →
-   **Create community** (Priya becomes OWNER).
+   **Create community** (John becomes OWNER).
 2. Open the community → fill in challenge **Walk 5 times**, category `fitness`, target `5`,
    dates covering today → **Create challenge**.
 3. Open the challenge → **Choose a matching habit** → *Evening walk* → **Join this challenge**.
-4. *(Optional)* **Invite someone to this challenge** → enter a colleague's email (already
-   registered in Acme) → **Create invite link** → **Copy link**. The colleague opens the link (or
-   sees it under **Community invites**), clicks **Accept**, then joins with their own `fitness` habit.
+4. *(Optional)* **Invite someone to this challenge** → enter Jane Doe's email,
+   `jane.doe@acme.test` (already registered in Acme) → **Create invite link** → **Copy link**.
+   Jane opens the link (or sees it under **Community invites**), clicks **Accept**, then joins with
+   her own `fitness` habit.
 
 **Behind the scenes:** **Challenge Service** verifies membership/ownership, calls **Activity
-Service** to confirm the habit belongs to Priya and its category matches, and builds the
+Service** to confirm the habit belongs to John and its category matches, and builds the
 **Leaderboard** from **Analytics Service** counts within the challenge dates.
 
 ## Step 6 — Connect a wearable and send an event
@@ -109,7 +111,7 @@ Open **Recommendations**. For each habit the **Recommendation Service** combines
 - the 7-day completion % (Analytics dashboard),
 - a 28-day histogram of completion hours (Analytics internal API).
 
-Priya sees cards such as:
+John sees cards such as:
 
 | Type | Current | Suggested | Reason |
 |---|---|---|---|
