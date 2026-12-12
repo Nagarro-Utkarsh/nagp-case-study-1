@@ -20,7 +20,7 @@ application, and an **event-driven integration pipeline** (EventBridge + Lambda)
 | 5 | User walkthrough — end-to-end scenario | [docs/05-user-walkthrough](docs/05-user-walkthrough/USER-WALKTHROUGH.md) |
 | 6 | Network architecture diagram (draw.io) | [docs/06-network-architecture](docs/06-network-architecture/README.md) |
 | 7 | Cloud deployment documentation (screenshots) | [docs/07-cloud-deployment](docs/07-cloud-deployment/CLOUD-DEPLOYMENT.md) |
-| 8 | Demo recording (cloud deployment) | [docs/08-demo-recording](docs/08-demo-recording/README.md) |
+| 8 | Demo recordings (user flow and AWS configuration) | [docs/08-demo-recording](docs/08-demo-recording/README.md) |
 
 ---
 
